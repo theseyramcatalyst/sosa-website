@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 const VolunteerForm = () => {
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -27,7 +29,7 @@ const VolunteerForm = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.agreement) {
@@ -37,9 +39,27 @@ const VolunteerForm = () => {
       return;
     }
 
-    console.log("Volunteer application:", formData);
+    setSending(true);
+    setError("");
 
-    setSubmitted(true);
+    try {
+      const res = await fetch("/.netlify/functions/send-volunteer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Volunteer submit failed:", err);
+      setError(
+        "Sorry, we couldn't send your application. Please try again or email info@sowingseedsalliance.org."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -192,12 +212,19 @@ const VolunteerForm = () => {
               </span>
             </label>
 
+            {error && (
+              <p className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
+            )}
+
             {/* Submit */}
             <button
               type="submit"
-              className="mt-4 bg-[#d40000] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#b80000]"
+              disabled={sending}
+              className="mt-4 bg-[#d40000] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#b80000] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Send Message
+              {sending ? "Sending..." : "Send Message"}
             </button>
           </form>
         )}
