@@ -2,7 +2,7 @@
 // netlify/functions/send-volunteer.js
 // Env vars (Netlify → Site configuration → Environment variables):
 //   RESEND_API_KEY - your Resend API key (re_...)
-//   MAIL_TO        - info@sowingseedsalliance.org
+//   MAIL_TO        - sowingseedsalliance@gmail.com
 //   MAIL_FROM      - noreply@sowingseedsalliance.org (any address on the Resend-verified domain)
 
 const esc = (v = "") =>
@@ -61,7 +61,7 @@ export const handler = async (event) => {
     },
     body: JSON.stringify({
       from: `SoSA Website <${process.env.MAIL_FROM || "noreply@sowingseedsalliance.org"}>`,
-      to: [process.env.MAIL_TO || "info@sowingseedsalliance.org"],
+      to: [process.env.MAIL_TO || "sowingseedsalliance@gmail.com"],
       reply_to: d.email,
       subject: `Volunteer application: ${d.fullName}`,
       html: htmlContent,

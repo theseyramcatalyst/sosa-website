@@ -55,7 +55,7 @@ const VolunteerForm = () => {
     } catch (err) {
       console.error("Volunteer submit failed:", err);
       setError(
-        "Sorry, we couldn't send your application. Please try again or email info@sowingseedsalliance.org."
+        "Sorry, we couldn't send your application. Please try again or email sowingseedsalliance@gmail.com."
       );
     } finally {
       setSending(false);
